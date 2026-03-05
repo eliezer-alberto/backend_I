@@ -12,7 +12,7 @@
     "url": "git+https://github.com/eliezer-alberto/backend_I.git"
   },
   "keywords": [],
-  "author": "",
+  "author": "Eliezer Alberto",
   "license": "ISC",
   "type": "commonjs",
   "bugs": {
@@ -20,7 +20,9 @@
   },
   "homepage": "https://github.com/eliezer-alberto/backend_I#readme",
   "dependencies": {
-    "express": "^5.2.1"
+    "express": "^5.2.1",
+    "express-handlebars": "^8.0.6",
+    "socket.io": "^4.8.3"
   },
   "devDependencies": {
     "nodemon": "^3.1.11"
