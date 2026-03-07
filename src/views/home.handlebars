@@ -1,10 +1,12 @@
-<h1>Lista de Productos (Estática)</h1>
-<ul>
+<h1>Galería de Productos (Vista Estática)</h1>
+
+<div id="productList">
     {{#each products}}
-        <li>
-            <strong>{{this.title}}</strong> - ${{this.price}} 
-            <br>
-            <small>{{this.description}}</small>
-        </li>
+        <div class="product-card">
+            <p><strong>{{this.title}}</strong></p>
+            <p>Precio: ${{this.price}}</p>
+            <p><small>Categoría: {{this.category}}</small></p>
+            <p><small>Stock disponible: {{this.stock}}</small></p>
+        </div>
     {{/each}}
-</ul>
+</div>

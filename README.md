@@ -17,6 +17,11 @@ Este proyecto ha evolucionado de una API REST básica a una plataforma con **vis
 - `/src/public`: Archivos estáticos (CSS y JS del lado del cliente para Sockets).
 - `/src/data`: Archivos JSON de almacenamiento.
 
+## 📂 Estructura de Vistas
+
+- `src/views/home.handlebars`: Galería estática de productos con diseño de tarjetas (CSS Grid).
+- `src/views/realTimeProducts.handlebars`: Panel dinámico con formulario y actualización vía Sockets.
+
 ## 🔌 Endpoints de Vistas
 
 - **GET `/`**: Lista de productos estática (renderizada con Handlebars).
