@@ -8,3 +8,8 @@ h1 { color: #333; }
 .product-card { background: white; padding: 15px; border-radius: 8px; box-shadow: 0 2px 5px rgba(0,0,0,0.1); border-left: 5px solid #007bff; }
 .product-card p { margin: 5px 0; }
 .btn-delete { background: #ff4d4d; color: white; border: none; padding: 5px 10px; border-radius: 4px; cursor: pointer; }
+
+.product-card:hover {
+    transform: scale(1.02);
+    transition: all 0.2s ease-in-out;
+}

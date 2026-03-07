@@ -31,5 +31,16 @@
     "stock": 15,
     "category": "Periféricos",
     "thumbnails": []
+  },
+  {
+    "id": 5,
+    "title": "Mouse Gamer",
+    "description": "RGB, Switches Blue",
+    "code": "TEC000",
+    "price": 5000,
+    "status": true,
+    "stock": 10,
+    "category": "Periféricos",
+    "thumbnails": []
   }
 ]
