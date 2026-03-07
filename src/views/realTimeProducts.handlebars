@@ -11,6 +11,7 @@
 </form>
 
 <hr>
+
 <div id="productList"></div>
 
 <script src="/socket.io/socket.io.js"></script>
@@ -37,9 +38,11 @@
         list.innerHTML = '';
         products.forEach(p => {
             list.innerHTML += `
-                <div>
-                    <p><strong>${p.title}</strong> - $${p.price}</p>
-                    <button onclick="deleteProd(${p.id})">Eliminar</button>
+                <div class="product-card">
+                    <p><strong>${p.title}</strong></p>
+                    <p>Precio: $${p.price}</p>
+                    <p><small>Categoría: ${p.category}</small></p>
+                    <button class="btn-delete" onclick="deleteProd(${p.id})">Eliminar</button>
                 </div>
             `;
         });

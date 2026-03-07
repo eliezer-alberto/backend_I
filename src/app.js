@@ -3,6 +3,7 @@ const { engine } = require('express-handlebars');
 const { Server } = require('socket.io');
 const path = require('path');
 const productsRouter = require('./routes/products.router');
+const cartsRouter = require('./routes/carts.router');
 const ProductManager = require('./managers/ProductManager');
 
 const app = express();
@@ -17,6 +18,14 @@ app.set('views', path.join(__dirname, 'views'));
 app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
 
+const httpServer = app.listen(PORT, () => console.log(`Servidor en puerto ${PORT}`));
+const io = new Server(httpServer);
+
+app.use((req, res, next) => {
+    req.io = io;
+    next();
+});
+
 app.get('/', async (req, res) => {
     const products = await pManager.getProducts();
     res.render('home', { products });
@@ -26,8 +35,8 @@ app.get('/realtimeproducts', (req, res) => {
     res.render('realTimeProducts');
 });
 
-const httpServer = app.listen(PORT, () => console.log(`Servidor en puerto ${PORT}`));
-const io = new Server(httpServer);
+app.use('/api/products', productsRouter);
+app.use('/api/carts', cartsRouter); 
 
 io.on('connection', async (socket) => {
     console.log('Nuevo cliente conectado');
