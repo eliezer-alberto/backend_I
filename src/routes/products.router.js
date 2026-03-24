@@ -1,58 +1,45 @@
 const { Router } = require('express');
-const ProductManager = require('../managers/ProductManager');
-
+const productModel = require('../models/product.model'); 
 const router = Router();
-const productManager = new ProductManager('./src/data/products.json');
 
 const emitUpdate = async (req) => {
     const io = req.app.get('socketio');
-    const products = await productManager.getProducts();
+    const products = await productModel.find().lean();
     io.emit('updateProducts', products);
 };
 
 router.get('/', async (req, res) => {
-    const products = await productManager.getProducts();
-    res.json({ status: "success", payload: products });
-});
+    try {
+        let { limit = 10, page = 1, sort, query } = req.query;
+        let filter = query ? { category: query } : {};
+        const options = { limit: parseInt(limit), page: parseInt(page), lean: true };
+        if (sort) options.sort = { price: sort === 'asc' ? 1 : -1 };
 
-router.get('/:pid', async (req, res) => {
-    const pid = parseInt(req.params.pid);
-    const product = await productManager.getProductById(pid);
-    
-    if (product.error) return res.status(404).json(product);
-    res.json({ status: "success", payload: product });
+        const result = await productModel.paginate(filter, options);
+        res.json({ status: "success", payload: result });
+    } catch (error) {
+        res.status(500).json({ status: "error", message: error.message });
+    }
 });
 
 router.post('/', async (req, res) => {
-    const result = await productManager.addProduct(req.body);
-    
-    if (result.error) return res.status(400).json(result);
-
-    await emitUpdate(req);
-
-    res.status(201).json({ status: "success", payload: result });
-});
-
-router.put('/:pid', async (req, res) => {
-    const pid = parseInt(req.params.pid);
-    const result = await productManager.updateProduct(pid, req.body);
-    
-    if (result.error) return res.status(404).json(result);
-
-    await emitUpdate(req);
-
-    res.json({ status: "success", payload: result });
+    try {
+        const result = await productModel.create(req.body); 
+        await emitUpdate(req);
+        res.status(201).json({ status: "success", payload: result });
+    } catch (error) {
+        res.status(400).json({ status: "error", message: error.message });
+    }
 });
 
 router.delete('/:pid', async (req, res) => {
-    const pid = parseInt(req.params.pid);
-    const result = await productManager.deleteProduct(pid);
-    
-    if (result.error) return res.status(404).json(result);
-
-    await emitUpdate(req);
-
-    res.json({ status: "success", payload: result });
+    try {
+        await productModel.findByIdAndDelete(req.params.pid);
+        await emitUpdate(req);
+        res.json({ status: "success", message: "Producto eliminado" });
+    } catch (error) {
+        res.status(400).json({ status: "error", message: error.message });
+    }
 });
 
 module.exports = router;

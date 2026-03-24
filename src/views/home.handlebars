@@ -1,12 +1,68 @@
-<h1>Galería de Productos (Vista Estática)</h1>
+<div style="text-align: right; padding: 10px;">
+    <button id="viewCartBtn" style="background-color: #ffc107; border: none; padding: 10px 15px; border-radius: 5px; cursor: pointer; font-weight: bold;">
+        🛒 Ver mi Carrito
+    </button>
+</div>
 
-<div id="productList">
+<h1>Nuestros Productos</h1>
+
+<div class="products-container" style="display: flex; flex-wrap: wrap; justify-content: center;">
     {{#each products}}
-        <div class="product-card">
-            <p><strong>{{this.title}}</strong></p>
-            <p>Precio: ${{this.price}}</p>
-            <p><small>Categoría: {{this.category}}</small></p>
-            <p><small>Stock disponible: {{this.stock}}</small></p>
-        </div>
+    <div class="product-card" style="border: 1px solid #ddd; border-radius: 8px; padding: 15px; margin: 15px; width: 250px; text-align: center; box-shadow: 2px 2px 10px rgba(0,0,0,0.1);">
+        <h3>{{this.title}}</h3>
+        <p style="color: #666; height: 50px; overflow: hidden;">{{this.description}}</p>
+        <p><strong>Precio: ${{this.price}}</strong></p>
+        <button 
+            style="background-color: #28a745; color: white; border: none; padding: 10px; border-radius: 5px; cursor: pointer;"
+            onclick="addToCart('{{this._id}}')">
+            🛒 Agregar al Carrito
+        </button>
+    </div>
     {{/each}}
 </div>
+
+<hr>
+
+<div class="pagination" style="text-align: center; margin-top: 20px;">
+    {{#if payload.hasPrevPage}}
+        <a href="/?page={{payload.prevPage}}" style="text-decoration: none; padding: 10px; border: 1px solid #007bff; border-radius: 5px;">⬅️ Anterior</a>
+    {{/if}}
+
+    <span style="margin: 0 15px;">Página <strong>{{payload.page}}</strong> de {{payload.totalPages}}</span>
+
+    {{#if payload.hasNextPage}}
+        <a href="/?page={{payload.nextPage}}" style="text-decoration: none; padding: 10px; border: 1px solid #007bff; border-radius: 5px;">Siguiente ➡️</a>
+    {{/if}}
+</div>
+
+<script>
+    async function addToCart(productId) {
+        let cartId = localStorage.getItem('cartId');
+
+        if (!cartId) {
+            const response = await fetch('/api/carts', { method: 'POST' });
+            const data = await response.json();
+            cartId = data.payload._id;
+            localStorage.setItem('cartId', cartId);
+        }
+
+        try {
+            const res = await fetch(`/api/carts/${cartId}/product/${productId}`, { method: 'POST' });
+            if (res.ok) {
+                alert("✅ Producto agregado al carrito");
+            } else {
+                alert("❌ Error al agregar producto");
+            }
+        } catch (error) {
+            console.error("Error:", error);
+        }
+    }
+    document.getElementById('viewCartBtn').addEventListener('click', () => {
+    const cartId = localStorage.getItem('cartId');
+    if (cartId) {
+        window.location.href = `/carts/${cartId}`;
+    } else {
+        alert("Tu carrito está vacío.");
+    }
+});
+</script>

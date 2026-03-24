@@ -1,0 +1,50 @@
+<div style="max-width: 800px; margin: 0 auto; padding: 20px; font-family: Arial, sans-serif;">
+    <h1>🛒 Tu Carrito</h1>
+    <p style="color: #666;">ID del Carrito: <span id="cartIdDisplay">{{cart._id}}</span></p>
+
+    <hr>
+
+    <div id="cartItems">
+        {{#if cart.products.length}}
+            <table style="width: 100%; border-collapse: collapse; margin-top: 20px;">
+                <thead>
+                    <tr style="border-bottom: 2px solid #eee; text-align: left;">
+                        <th style="padding: 10px;">Producto</th>
+                        <th style="padding: 10px;">Precio Unit.</th>
+                        <th style="padding: 10px;">Cantidad</th>
+                        <th style="padding: 10px;">Subtotal</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {{#each cart.products}}
+                    <tr style="border-bottom: 1px solid #eee;">
+                        <td style="padding: 10px;">
+                            <strong>{{this.product.title}}</strong><br>
+                            <small style="color: #888;">Categoría: {{this.product.category}}</small>
+                        </td>
+                        <td style="padding: 10px;">${{this.product.price}}</td>
+                        <td style="padding: 10px;">{{this.quantity}}</td>
+                        <td style="padding: 10px;"><strong>${{multiply this.product.price this.quantity}}</strong></td>
+                    </tr>
+                    {{/each}}
+                </tbody>
+            </table>
+
+            <div style="text-align: right; margin-top: 30px; font-size: 1.2rem;">
+                <p><strong>Total a Pagar: <span style="color: #28a745;">${{calculateTotal cart.products}}</span></strong></p>
+                <button style="background-color: #007bff; color: white; border: none; padding: 12px 25px; border-radius: 5px; cursor: pointer; font-size: 1rem;">
+                    Finalizar Compra
+                </button>
+            </div>
+        {{else}}
+            <div style="text-align: center; padding: 50px;">
+                <p style="font-size: 1.2rem; color: #999;">Tu carrito está vacío ☹️</p>
+                <a href="/" style="color: #007bff; text-decoration: none;">Ir a ver productos</a>
+            </div>
+        {{/if}}
+    </div>
+
+    <div style="margin-top: 50px;">
+        <a href="/" style="text-decoration: none; color: #555;">← Volver a la tienda</a>
+    </div>
+</div>
