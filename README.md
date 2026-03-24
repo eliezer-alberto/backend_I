@@ -1,36 +1,43 @@
-# Programación Backend I - Entrega N° 2 (Vistas y Sockets)
+# 🛒 Programación Backend I - Entrega Final (E-Commerce con MongoDB)
 
-Este proyecto ha evolucionado de una API REST básica a una plataforma con **vistas dinámicas** y **comunicación en tiempo real**, permitiendo una gestión más fluida de productos.
+Este proyecto es una plataforma de Backend para un E-Commerce desarrollada con **Node.js**, **Express** y **MongoDB Atlas**, utilizando **Handlebars** para el renderizado de vistas y **SweetAlert2** para una experiencia de usuario moderna y fluida.
 
 ## 🛠️ Tecnologías utilizadas
 
-- **Node.js & Express**: Base del servidor.
-- **Handlebars**: Motor de plantillas para renderizar las vistas del servidor.
-- **Socket.io**: Implementación de WebSockets para comunicación bidireccional en tiempo real.
-- **File System (fs)**: Persistencia de datos en archivos JSON.
+- **Node.js & Express**: Base del servidor y ruteo.
+- **MongoDB Atlas & Mongoose**: Base de datos NoSQL y modelado de datos (Schemas).
+- **Handlebars**: Motor de plantillas para renderizar las vistas del lado del servidor.
+- **Mongoose-Paginate-V2**: Implementación de paginación profesional en el catálogo de productos.
+- **SweetAlert2**: Biblioteca de alertas dinámicas para el feedback de usuario (UX).
 
 ## 📁 Estructura del Proyecto
 
-- `/src/managers`: Lógica de persistencia (`ProductManager` y `CartManager`).
-- `/src/routes`: Routers para API (`/api/products`, `/api/carts`) y Vistas.
-- `/src/views`: Plantillas de Handlebars (`home`, `realTimeProducts`, `layouts`).
-- `/src/public`: Archivos estáticos (CSS y JS del lado del cliente para Sockets).
-- `/src/data`: Archivos JSON de almacenamiento.
+- `/src/models`: Definición de Schemas para `products` y `carts` (Mongoose).
+- `/src/routes`: Routers para API (`/api/products`, `/api/carts`) y navegación de vistas.
+- `/src/views`: Plantillas de Handlebars (`home`, `cart`, `layouts`).
+- `/src/public`: Archivos estáticos y scripts de cliente.
 
-## 📂 Estructura de Vistas
+## 🛍️ Funcionalidades del Carrito (Lógica Avanzada)
 
-- `src/views/home.handlebars`: Galería estática de productos con diseño de tarjetas (CSS Grid).
-- `src/views/realTimeProducts.handlebars`: Panel dinámico con formulario y actualización vía Sockets.
+- **Persistencia en la Nube**: Gestión de carritos en MongoDB con soporte de `populate` para vincular productos.
+- **Agrupación Inteligente**: El sistema detecta si un producto ya existe en el carrito e incrementa su `quantity` automáticamente en lugar de duplicar filas.
+- **Borrado de Productos**:
+  - **Individual**: Eliminación de un ítem específico validando IDs de productos poblados.
+  - **Total**: Función para vaciar el carrito por completo.
+- **Feedback Visual**: Implementación de **SweetAlert2** (Toasts y Modales) para notificar agregados y eliminaciones sin recargar la página.
 
-## 🔌 Endpoints de Vistas
+## 📦 Catálogo de Productos
 
-- **GET `/`**: Lista de productos estática (renderizada con Handlebars).
-- **GET `/realtimeproducts`**: Lista de productos dinámica que se actualiza automáticamente mediante Sockets al agregar o eliminar productos.
+- **Paginación Dinámica**: La Home cuenta con botones de navegación (Anterior/Siguiente) y control de páginas según la cantidad de stock.
+- **Diseño Responsive**: Tarjetas de productos estilizadas con CSS.
 
-## 💡 Funcionalidades de Sockets
+## 🔌 Endpoints Principales
 
-- **Actualización Sincronizada**: Al crear un producto desde el formulario en la web o mediante **Postman (HTTP)**, la lista se actualiza instantáneamente para todos los clientes conectados.
-- **Integración total**: Se inyectó el servidor de Sockets en el router de productos para permitir que las peticiones HTTP disparen eventos de WebSockets.
+- **GET `/`**: Catálogo de productos con paginación.
+- **GET `/carts/:cid`**: Vista del carrito del usuario.
+- **POST `/api/carts/:cid/product/:pid`**: Agregar o incrementar cantidad de un producto.
+- **DELETE `/api/carts/:cid/products/:pid`**: Quitar un producto del carrito.
+- **DELETE `/api/carts/:cid`**: Vaciar carrito.
 
 ## 🚀 Instalación y Ejecución
 
@@ -38,8 +45,8 @@ Este proyecto ha evolucionado de una API REST básica a una plataforma con **vis
 2. Ejecutar `npm install`.
 3. Iniciar el servidor:
    ```bash
-   npm run dev
+   node src/app.js
    ```
-4. Acceder a http://localhost:8080 para la vista estática o a http://localhost:8080/realtimeproducts para la vista en tiempo real.
+4. Acceder a http://localhost:8080 para navegar por el catálogo.
 
 Desarrollado por Eliezer Alberto para el Curso de Backend I de Coderhouse.
