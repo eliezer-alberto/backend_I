@@ -20,7 +20,22 @@
     const form = document.getElementById('productForm');
     const list = document.getElementById('productList');
 
-    form.addEventListener('submit', (e) => {
+    socket.on('updateProducts', (products) => {
+        list.innerHTML = '';
+        products.forEach(p => {
+            const id = p._id || p.id; 
+            list.innerHTML += `
+                <div class="product-card">
+                    <p><strong>${p.title}</strong></p>
+                    <p>Precio: $${p.price}</p>
+                    <p><small>Categoría: ${p.category}</small></p>
+                    <button class="btn-delete" onclick="deleteProd('${id}')">Eliminar</button>
+                </div>
+            `;
+        });
+    });
+
+    form.addEventListener('submit', async (e) => {
         e.preventDefault();
         const prod = {
             title: document.getElementById('title').value,
@@ -30,25 +45,19 @@
             stock: parseInt(document.getElementById('stock').value),
             category: document.getElementById('category').value
         };
-        socket.emit('newProduct', prod);
+
+        await fetch('/api/products', {
+            method: 'POST',
+            body: JSON.stringify(prod),
+            headers: { 'Content-Type': 'application/json' }
+        });
+
         form.reset();
     });
 
-    socket.on('updateProducts', (products) => {
-        list.innerHTML = '';
-        products.forEach(p => {
-            list.innerHTML += `
-                <div class="product-card">
-                    <p><strong>${p.title}</strong></p>
-                    <p>Precio: $${p.price}</p>
-                    <p><small>Categoría: ${p.category}</small></p>
-                    <button class="btn-delete" onclick="deleteProd(${p.id})">Eliminar</button>
-                </div>
-            `;
+    async function deleteProd(id) {
+        await fetch(`/api/products/${id}`, {
+            method: 'DELETE'
         });
-    });
-
-    function deleteProd(id) {
-        socket.emit('deleteProduct', id);
     }
 </script>

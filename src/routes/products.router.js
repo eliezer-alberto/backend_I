@@ -4,6 +4,12 @@ const ProductManager = require('../managers/ProductManager');
 const router = Router();
 const productManager = new ProductManager('./src/data/products.json');
 
+const emitUpdate = async (req) => {
+    const io = req.app.get('socketio');
+    const products = await productManager.getProducts();
+    io.emit('updateProducts', products);
+};
+
 router.get('/', async (req, res) => {
     const products = await productManager.getProducts();
     res.json({ status: "success", payload: products });
@@ -18,26 +24,22 @@ router.get('/:pid', async (req, res) => {
 });
 
 router.post('/', async (req, res) => {
-    const newProduct = req.body;
-    const result = await productManager.addProduct(newProduct);
+    const result = await productManager.addProduct(req.body);
     
     if (result.error) return res.status(400).json(result);
 
-    const products = await productManager.getProducts();
-    req.io.emit('updateProducts', products); 
+    await emitUpdate(req);
 
     res.status(201).json({ status: "success", payload: result });
 });
 
 router.put('/:pid', async (req, res) => {
     const pid = parseInt(req.params.pid);
-    const updateData = req.body;
-    const result = await productManager.updateProduct(pid, updateData);
+    const result = await productManager.updateProduct(pid, req.body);
     
     if (result.error) return res.status(404).json(result);
 
-    const products = await productManager.getProducts();
-    req.io.emit('updateProducts', products);
+    await emitUpdate(req);
 
     res.json({ status: "success", payload: result });
 });
@@ -48,8 +50,7 @@ router.delete('/:pid', async (req, res) => {
     
     if (result.error) return res.status(404).json(result);
 
-    const products = await productManager.getProducts();
-    req.io.emit('updateProducts', products);
+    await emitUpdate(req);
 
     res.json({ status: "success", payload: result });
 });
