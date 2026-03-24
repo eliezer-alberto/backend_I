@@ -36,33 +36,37 @@
 </div>
 
 <script>
+    document.getElementById('viewCartBtn').addEventListener('click', () => {
+        const cartId = "69c2c8e60f5ebe8ffe187208";
+        window.location.href = `/carts/${cartId}`;
+    });
+
     async function addToCart(productId) {
-        let cartId = localStorage.getItem('cartId');
-
-        if (!cartId) {
-            const response = await fetch('/api/carts', { method: 'POST' });
-            const data = await response.json();
-            cartId = data.payload._id;
-            localStorage.setItem('cartId', cartId);
-        }
-
+        const cartId = "69c2c8e60f5ebe8ffe187208"; 
         try {
-            const res = await fetch(`/api/carts/${cartId}/product/${productId}`, { method: 'POST' });
-            if (res.ok) {
-                alert("✅ Producto agregado al carrito");
+            const response = await fetch(`/api/carts/${cartId}/product/${productId}`, {
+                method: 'POST'
+            });
+
+            if (response.ok) {
+                Swal.fire({
+                    title: '¡Agregado!',
+                    text: 'El producto se sumó a tu carrito',
+                    icon: 'success',
+                    timer: 1500, 
+                    showConfirmButton: false,
+                    toast: true, 
+                    position: 'top-end' 
+                });
             } else {
-                alert("❌ Error al agregar producto");
+                Swal.fire({
+                    icon: 'error',
+                    title: 'Oops...',
+                    text: 'No se pudo agregar el producto',
+                });
             }
         } catch (error) {
-            console.error("Error:", error);
+            console.error("Error al agregar:", error);
         }
     }
-    document.getElementById('viewCartBtn').addEventListener('click', () => {
-    const cartId = localStorage.getItem('cartId');
-    if (cartId) {
-        window.location.href = `/carts/${cartId}`;
-    } else {
-        alert("Tu carrito está vacío.");
-    }
-});
 </script>

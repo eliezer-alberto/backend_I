@@ -62,9 +62,15 @@ app.get('/realtimeproducts', (req, res) => {
 app.get('/carts/:cid', async (req, res) => {
     try {
         const cartModel = require('./models/cart.model');
-        const cart = await cartModel.findById(req.params.cid).lean();
+        const cart = await cartModel.findById(req.params.cid).populate('products.product').lean();
+        
+        if (!cart) {
+            return res.status(404).send("Carrito no encontrado");
+        }
+
         res.render('cart', { cart });
     } catch (error) {
+        console.error(error);
         res.status(500).send("Error al cargar el carrito");
     }
 });
